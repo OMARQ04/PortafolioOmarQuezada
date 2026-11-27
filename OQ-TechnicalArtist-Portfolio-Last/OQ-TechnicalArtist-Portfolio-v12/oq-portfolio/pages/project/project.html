@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Project case study — Omar Quezada Technical Artist portfolio."/>
+  <title>Project — OQ Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="project.css"/>
+</head>
+<body class="entry-active">
+  <!-- Full-screen solid color entry splash inspired by Reference Image 1 -->
+  <div id="project-entry-splash" class="project-entry-splash" aria-hidden="true">
+    <div class="entry-center-stage">
+      <div class="entry-media-box" id="entry-media-box"></div>
+      <h2 class="entry-display-title" id="entry-display-title">PROJECT</h2>
+    </div>
+    <div class="entry-counter" id="entry-counter">00</div>
+  </div>
+
+  <header class="detail-header">
+    <a class="detail-brand" href="../../index.html">OQ<span>®</span></a>
+    <span class="detail-topic-pill" id="active-topic-label">01 / INTRO</span>
+    <a class="back-link" href="../../index.html#projects">BACK TO PROJECTS ↗</a>
+  </header>
+
+  <main id="project-detail" class="horizontal-track" aria-label="Horizontal project landing page">
+    <div class="detail-loading">Loading project…</div>
+  </main>
+
+  <!-- Bottom-left percentage progress indicator -->
+  <div class="bottom-left-progress" aria-label="Reading progress">
+    <span class="progress-pct-text" id="reading-progress-text">00%</span>
+    <div class="progress-bar-track">
+      <span id="reading-progress-fill"></span>
+    </div>
+  </div>
+
+  <script type="module" src="project.js"></script>
+</body>
+</html>

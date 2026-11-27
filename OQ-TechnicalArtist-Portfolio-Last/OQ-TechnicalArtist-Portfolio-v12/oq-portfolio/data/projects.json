@@ -1,0 +1,80 @@
+{
+  "projects": [
+    {
+      "id": "character-rig",
+      "title": "Character Rig",
+      "subtitle": "Stylized character rigging",
+      "category": "RIGGING",
+      "role": "Technical Artist / Rigger",
+      "featured": true,
+      "thumbnail": "assets/images/project-character.svg",
+      "description": "A flexible character rig developed for expressive real-time animation.",
+      "tools": ["Maya", "Blender", "Unity"],
+      "theme": {"background":"#164BFF", "text":"#FFFFFF"},
+      "sections": [
+        {"type":"overview", "title":"Overview", "description":"A stylized character setup focused on clear controls, appealing poses and reliable deformation. This placeholder copy can be replaced with the actual project story."},
+        {"type":"showcase", "title":"Showcase", "description":"Final animation and presentation", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Cangreju_RIG0001-0048.mkv", "poster":"assets/images/project-character.svg"}]},
+        {"type":"breakdown", "title":"Breakdown", "description":"Explore the setup and process", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Cangreju_RIG0001-0048.mkv", "caption":"Placeholder rig presentation"},{"type":"image", "src":"assets/images/project-tools.svg", "caption":"Controller layout placeholder"}]},
+        {"type":"technical", "title":"Technical Details", "content":[{"heading":"Rig Architecture", "body":"Describe the hierarchy, control organization and deformation approach here."},{"heading":"Controls & Systems", "body":"Document the systems, constraints, automation and integration decisions here."}]},
+        {"type":"credits", "title":"Credits", "content":[{"heading":"Omar Quezada", "body":"Rigging / Technical Art"}]}
+      ]
+    },
+    {
+      "id": "rigging-tools",
+      "title": "Rigging Tools",
+      "subtitle": "Workflow experiments & tools",
+      "category": "TOOLS",
+      "role": "Technical Artist",
+      "featured": true,
+      "thumbnail": "https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Thumbnail_AS.png",
+      "description": "Small tools and workflow explorations for making rigging tasks clearer and more efficient.",
+      "tools": ["Maya", "JavaScript", "Python (planned)"],
+      "theme": {"background":"#D7D9DE", "text":"#111111"},
+      "sections": [
+        {"type":"overview", "title":"Overview", "description":"A collection of experiments focused on improving artist workflows. Replace this placeholder with a clear goal and use case."},
+        {"type":"showcase", "title":"Showcase", "description":"Tool demonstration", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Rigging%20Tools.mp4", "caption":"Tool preview placeholder"}]},
+        {"type":"breakdown", "title":"Breakdown", "description":"Development notes", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Rigging%20Tools.mp4", "caption":"Interface exploration placeholder"}]},
+        {"type":"technical", "title":"Technical Details", "content":[{"heading":"Workflow", "body":"Explain the workflow, inputs, outputs and technical decisions."}]},
+        {"type":"credits", "title":"Credits", "content":[{"heading":"Omar Quezada", "body":"Tools / Technical Art"}]}
+      ]
+    },
+    {
+      "id": "animation-system",
+      "title": "Animation System",
+      "subtitle": "Movement & implementation",
+      "category": "ANIMATION",
+      "role": "Technical Artist",
+      "featured": false,
+      "thumbnail": "https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Thumbnail_AS.png",
+      "description": "A technical exploration of character movement and animation behavior.",
+      "tools": ["Maya", "Unity"],
+      "theme": {"background":"#111111", "text":"#FFFFFF"},
+      "sections": [
+        {"type":"overview", "title":"Overview", "description":"Describe the movement goal and intended player experience."},
+        {"type":"showcase", "title":"Showcase", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Animation%20system.mp4", "caption":"Animation preview placeholder"}]},
+        {"type":"breakdown", "title":"Breakdown", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Animation%20system.mp4", "caption":"Process placeholder"}]},
+        {"type":"technical", "title":"Technical Details", "content":[{"heading":"Implementation", "body":"Describe the animation logic, states and integration."}]},
+        {"type":"credits", "title":"Credits", "content":[{"heading":"Omar Quezada", "body":"Technical Art"}]}
+      ]
+    },
+    {
+      "id": "game-pipeline",
+      "title": "Game Pipeline Study",
+      "subtitle": "Realtime asset workflow",
+      "category": "TECHNICAL ART",
+      "role": "Technical Artist",
+      "featured": false,
+      "thumbnail": "assets/images/project-pipeline.svg",
+      "description": "A study of practical asset workflows and integration into a game engine.",
+      "tools": ["Blender", "Unity"],
+      "theme": {"background":"#164BFF", "text":"#FFFFFF"},
+      "sections": [
+        {"type":"overview", "title":"Overview", "description":"Explain the context, scope and goal of this workflow study."},
+        {"type":"showcase", "title":"Showcase", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/RanaTurnAround_PBR0001-0168.mkv", "caption":"Realtime workflow placeholder"}]},
+        {"type":"breakdown", "title":"Breakdown", "media":[{"type":"video", "src":"https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/RanaTurnAround_PBR0001-0168.mkv", "caption":"Pipeline breakdown placeholder"}]},
+        {"type":"technical", "title":"Technical Details", "content":[{"heading":"Pipeline", "body":"Describe export settings, conventions, validation and integration."}]},
+        {"type":"credits", "title":"Credits", "content":[{"heading":"Omar Quezada", "body":"Technical Art"}]}
+      ]
+    }
+  ]
+}

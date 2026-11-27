@@ -1,0 +1,16 @@
+{
+  "name": "Omar Quezada",
+  "monogram": "OQ",
+  "role": "Technical Artist / Rigging",
+  "availability": "AVAILABLE FOR OPPORTUNITIES",
+  "subtitle": "RIGGING · TOOLS · ANIMATION",
+  "heroBio": "Building expressive rigs, practical tools and technical systems for real-time worlds.",
+  "about": "I enjoy finding the balance between creative intent and technical problem-solving — building rigs, tools and workflows that make ideas easier to bring to life.",
+  "email": "hello@example.com",
+  "socials": [
+    {"label":"ArtStation","url":"https://www.artstation.com/"},
+    {"label":"LinkedIn","url":"https://www.linkedin.com/"},
+    {"label":"GitHub","url":"https://github.com/"}
+  ],
+  "tags": ["Character Rigging", "Technical Art", "Animation Systems", "Tools", "Game Development"]
+}

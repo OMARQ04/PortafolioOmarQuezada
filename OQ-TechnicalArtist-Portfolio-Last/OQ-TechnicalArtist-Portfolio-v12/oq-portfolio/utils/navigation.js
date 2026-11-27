@@ -1,0 +1,1 @@
+export function initAnchorNavigation() { document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', event => { const target = link.getAttribute('href'); if (target && target.length > 1 && document.querySelector(target)) { event.preventDefault(); document.querySelector(target).scrollIntoView({ behavior: 'smooth' }); } })); }

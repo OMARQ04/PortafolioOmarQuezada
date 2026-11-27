@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Omar Quezada — Technical Artist focused on rigging, tools and animation systems." />
+  <title>OQ — Technical Artist / Rigging</title>
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body class="intro-active">
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-name">OMAR QUEZADA</div>
+    <div class="loader-track"><span id="loader-bar"></span></div>
+    <div id="loader-percent">00%</div>
+  </div>
+
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="intro-backdrop"></div>
+    <span id="intro-mark">OQ</span>
+  </div>
+
+  <header id="site-header" class="site-header">
+    <a class="brand" href="index.html" aria-label="OQ home">OQ<span>®</span></a>
+
+    <div class="nav-center-wrap" id="nav-wrapper">
+      <button class="nav-pill" id="nav-toggle" aria-expanded="false" aria-controls="nav-panel">
+        <span class="nav-search-icon">⌕</span>
+        <span id="nav-label">Explore / Navigate</span>
+        <span class="nav-menu-icon" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+            <circle cx="2" cy="2" r="1.2"/><circle cx="6" cy="2" r="1.2"/><circle cx="10" cy="2" r="1.2"/>
+            <circle cx="2" cy="6" r="1.2"/><circle cx="6" cy="6" r="1.2"/><circle cx="10" cy="6" r="1.2"/>
+            <circle cx="2" cy="10" r="1.2"/><circle cx="6" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/>
+          </svg>
+        </span>
+      </button>
+
+      <div class="nav-dropdown-clip">
+        <nav id="nav-panel" class="nav-panel" aria-hidden="true">
+          <div class="menu-panel-head">
+            <span>OQ / QUICK NAVIGATION</span>
+            <button id="nav-close" class="icon-button" aria-label="Close navigation">×</button>
+          </div>
+
+          <a href="#projects" class="menu-tile menu-tile-wide">
+            <span class="menu-tile-label">Selected Work</span>
+            <span class="menu-arrow">›</span>
+          </a>
+
+          <div class="menu-tile-grid">
+            <a href="#home" class="menu-tile menu-tile-square">
+              <span class="menu-tile-icon">⌂</span>
+              <span>Home</span>
+            </a>
+            <a href="#about" class="menu-tile menu-tile-square">
+              <span class="menu-tile-icon">ⓘ</span>
+              <span>About Me</span>
+            </a>
+            <a id="contact-link" href="mailto:hello@example.com" class="menu-tile menu-tile-square">
+              <span class="menu-tile-icon">✉</span>
+              <span>Contact</span>
+            </a>
+            <div class="menu-tile menu-tile-square menu-social-tile">
+              <span class="menu-tile-icon">↗</span>
+              <span>Socials</span>
+              <div class="nav-socials" id="nav-socials"></div>
+            </div>
+          </div>
+
+          <div class="menu-panel-footer">
+            <span>© <span id="menu-year"></span> Omar Quezada</span>
+            <span>All rights reserved</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="header-role">TECHNICAL ARTIST / RIGGING</span>
+      <a href="#projects" class="header-badge" title="Selected Projects" aria-label="Selected Projects">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="11" height="15" rx="2"/><path d="M9 2h9a2 2 0 0 1 2 2v13"/>
+        </svg>
+        <span class="header-badge-count" id="header-project-badge">04</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero section-shell">
+      <div class="hero-top-meta reveal">
+        <div class="hero-kicker"><span class="dot"></span><a id="availability" class="availability-contact-link" href="mailto:hello@example.com" title="Send contact email">AVAILABLE FOR OPPORTUNITIES</a></div>
+        <span class="hero-index-tag">(PORTFOLIO / 2026)</span>
+      </div>
+
+      <!-- Auto-sliding giant marquee letters BEHIND the portrait card (slower speed) -->
+      <div class="hero-bg-marquee" aria-hidden="true">
+        <div class="hero-bg-track" id="marquee-track"></div>
+      </div>
+
+      <div class="hero-stage">
+        <a id="hero-profile-link" class="hero-portrait-card hero-portrait-selectable reveal" href="#about-end" aria-label="Go to the end of About Me">
+          <div class="card-top-bar">
+            <span class="card-symbol">← OQ®</span>
+            <span class="card-tag-pill">(PROFILE)</span>
+          </div>
+
+          <div class="hero-portrait-media">
+            <img id="hero-image" src="https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/Fotoprincipal.JPG" alt="Omar Quezada stylized technical artist visual" />
+          </div>
+
+          <div class="card-overlay-info">
+            <h1 class="hero-title">
+              <span>TECHNICAL</span>
+              <span>ARTIST</span>
+            </h1>
+            <div class="hero-subtitle" id="hero-subtitle">RIGGING · TOOLS · ANIMATION</div>
+          </div>
+
+          <div class="card-bottom-strip">
+            <span>OMAR QUEZADA — REAL-TIME CHARACTER SYSTEMS</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="hero-bottom-bar reveal">
+        <div class="hero-scroll-metric">
+          <span class="metric-big">01</span>
+          <span>SCROLL TO EXPLORE ↓</span>
+        </div>
+
+        <div class="hero-center-actions">
+          <a class="status-pill-cta" href="#projects">
+            <span class="status-square-icon"></span>
+            <span>View Selected Work</span>
+            <span>↘</span>
+          </a>
+        </div>
+
+        <p class="hero-clean-bio" id="hero-bio">Building expressive rigs, practical tools and technical systems for real-time worlds.</p>
+      </div>
+    </section>
+
+    <section id="projects" class="projects section-shell">
+      <div class="section-heading reveal">
+        <div>
+          <span class="eyebrow">01 / SELECTED WORKS</span>
+          <h2>Projects<span class="blue-dot">.</span></h2>
+        </div>
+        <span class="section-count" id="project-count">00 PROJECTS</span>
+      </div>
+
+      <div class="projects-showcase-wrap">
+        <div class="project-grid" id="project-grid"></div>
+        <aside class="project-scroll-lines" id="project-scroll-lines" aria-label="Project scroll indicator"></aside>
+      </div>
+
+      <div class="projects-footer">
+        <span>SELECTED WORK / PERSONAL &amp; COLLABORATIVE</span>
+        <span>CLICK ANY PROJECT TO EXPLORE ↗</span>
+      </div>
+    </section>
+
+    <section id="about" class="about section-shell">
+      <div class="about-title reveal"><span class="eyebrow">02 / A LITTLE ABOUT ME</span><h2>Artist-minded.<br/><span class="title-inline-placeholder" aria-hidden="true"><img src="https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/FotoSecundaria.jpg" alt="" /></span> <span>Tech-driven.</span></h2></div>
+      <div class="about-content reveal"><p id="about-copy">I enjoy finding the balance between creative intent and technical problem-solving — building rigs, tools and workflows that make ideas easier to bring to life.</p><div class="about-tags" id="about-tags"></div><div class="about-contact" id="about-end"><span>LET'S MAKE SOMETHING</span><a id="about-email" href="mailto:hello@example.com">CONTACT ↗</a></div></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="brand" href="#home">OQ<span>®</span></a><span>© <span id="year"></span> OMAR QUEZADA</span><a href="#home">BACK TO TOP ↑</a></footer>
+  <script type="module" src="index.js"></script>
+</body>
+</html>
