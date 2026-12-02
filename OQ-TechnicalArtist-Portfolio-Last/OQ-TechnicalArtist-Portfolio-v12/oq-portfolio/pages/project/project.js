@@ -1,7 +1,7 @@
 // === VISTA INTERNA HORIZONTAL DE CADA PROYECTO (project.html) ===
 // Renderiza las secciones del proyecto (Intro, Overview, Showcase, Breakdown, Technical Details, Credits, Next Project)
 // usando las rutas/URLs de imágenes y videos configuradas en `data/projects.json` (ej. URLs de Supabase).
-import { initGraffitiCursor } from '../../components/graffiti-cursor/GraffitiCursor.js';
+import { initGraffitiCursor, triggerCursorSkateExit } from '../../components/graffiti-cursor/GraffitiCursor.js';
 import { getProjectById, getProjects } from '../../services/projectService.js';
 import { renderMedia } from '../../components/media/MediaViewer.js';
 import { initSectionProgress } from '../../components/section-progress/SectionProgress.js';
@@ -202,6 +202,22 @@ async function init() {
     const allPanelIds = ['hero-section', ...sections.map(s => `${s.type}-section`), 'next-section'];
     initSectionProgress(allPanelIds);
     initGraffitiCursor();
+
+    // Al volver a la página principal desde un proyecto, patina hacia la izquierda (-1)
+    document.querySelectorAll('.detail-brand, .back-link').forEach(link => {
+      link.addEventListener('click', e => {
+        const href = link.getAttribute('href');
+        if (!href) return;
+        e.preventDefault();
+        const started = triggerCursorSkateExit(() => {
+          window.location.href = href;
+        }, -1);
+        if (!started) {
+          window.location.href = href;
+        }
+      });
+    });
+
     await playEntrySplash(project);
   } catch (err) {
     console.error(err);

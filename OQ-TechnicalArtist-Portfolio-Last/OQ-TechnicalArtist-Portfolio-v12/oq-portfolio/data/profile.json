@@ -8,9 +8,29 @@
   "about": "I enjoy finding the balance between creative intent and technical problem-solving — building rigs, tools and workflows that make ideas easier to bring to life.",
   "email": "hello@example.com",
   "socials": [
-    {"label":"ArtStation","url":"https://www.artstation.com/"},
-    {"label":"LinkedIn","url":"https://www.linkedin.com/"},
-    {"label":"GitHub","url":"https://github.com/"}
+    {
+      "label": "ArtStation",
+      "url": "https://www.artstation.com/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/"
+    }
   ],
-  "tags": ["Character Rigging", "Technical Art", "Animation Systems", "Tools", "Game Development"]
+  "tags": [
+    "Character Rigging",
+    "Technical Art",
+    "Animation Systems",
+    "Tools",
+    "Game Development"
+  ],
+  "web3forms": {
+    "accessKey": "a7df6a09-df01-43c7-8bf3-1697ccefc97f",
+    "subject": "New Portfolio Inquiry — Omar Quezada",
+    "fromName": "OQ Portfolio Contact"
+  }
 }

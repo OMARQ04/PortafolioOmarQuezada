@@ -1,3 +1,49 @@
+// === PERSONAJE STICK-RUNNER INTERACTIVO QUE SIGUE AL CURSOR ===
+// Incluye:
+// - Carrera con estela punteada que adapta su color al fondo (verde lima o azul cobalto)
+// - Saludo frontal al detenerse y gesto de clic sobre elementos interactivos
+// - Animación de celebración saltando y alzando los brazos al enviar un mensaje (`triggerCursorCelebrate`)
+// - Animación en patineta verde al abrir un proyecto (hacia la derecha, dir = 1) o regresar a inicio (hacia la izquierda, dir = -1)
+// - Corazones flotantes al pasar el cursor encima de la foto principal o la foto secundaria
+
+let celebrateUntil = 0;
+let celebrateStart = 0;
+
+let skateState = {
+  active: false,
+  startTime: 0,
+  dir: 1, // 1 = derecha (ir a proyecto), -1 = izquierda (regresar a inicio)
+  onDone: null
+};
+
+/**
+ * Activa una breve celebración saltando y alzando ambos brazos (usada al enviar el formulario).
+ */
+export function triggerCursorCelebrate(durationMs = 2100) {
+  const now = performance.now();
+  celebrateStart = now;
+  celebrateUntil = now + durationMs;
+}
+
+/**
+ * Hace que el personaje se suba a una patineta verde y avance en `direction` (1 = derecha, -1 = izquierda)
+ * antes de ejecutar `onDone`.
+ */
+export function triggerCursorSkateExit(onDone, direction = 1) {
+  const normalizedDir = direction < 0 ? -1 : 1;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || 'ontouchstart' in window) {
+    if (typeof onDone === 'function') onDone();
+    return false;
+  }
+  if (skateState.active) return true;
+
+  skateState.active = true;
+  skateState.startTime = performance.now();
+  skateState.dir = normalizedDir;
+  skateState.onDone = typeof onDone === 'function' ? onDone : null;
+  return true;
+}
+
 export function initGraffitiCursor() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || 'ontouchstart' in window) return;
 
@@ -9,7 +55,7 @@ export function initGraffitiCursor() {
     width: '100vw',
     height: '100vh',
     pointerEvents: 'none',
-    zIndex: '85'
+    zIndex: '120'
   });
   document.body.appendChild(canvas);
 
@@ -41,19 +87,30 @@ export function initGraffitiCursor() {
     '.scroll-line-btn'
   ].join(',');
 
+  const lovePhotoSelector = [
+    '#hero-image',
+    '.hero-portrait-media',
+    '.hero-portrait-card',
+    '.photo-secundaria',
+    '.title-inline-placeholder'
+  ].join(',');
+
   let targetX = null;
   let targetY = null;
   let posX = null;
   let posY = null;
-  let facing = 1; // 1 = right, -1 = left
+  let facing = 1;
   let runPhase = 0;
   let idleTime = 0;
   let hoverTargetEl = null;
+  let overLovePhoto = false;
+  let heartSpawnTimer = 0;
   let lastTrailX = null;
   let lastTrailY = null;
   let lastTime = performance.now();
 
   const trailDots = [];
+  const hearts = [];
 
   const parseRgb = str => {
     if (!str) return null;
@@ -85,14 +142,38 @@ export function initGraffitiCursor() {
     return false;
   };
 
-  window.addEventListener('mousemove', e => {
-    const x = e.clientX;
-    const y = e.clientY;
-    const prevX = targetX;
-    const prevY = targetY;
+  const spawnHeart = (x, y) => {
+    hearts.push({
+      x: x + (Math.random() - 0.5) * 16,
+      y: y - 16 + (Math.random() - 0.5) * 6,
+      vx: (Math.random() - 0.5) * 26,
+      vy: -(36 + Math.random() * 24),
+      phase: Math.random() * Math.PI * 2,
+      size: 6.5 + Math.random() * 3.5,
+      alpha: 0.95
+    });
+  };
 
-    targetX = x;
-    targetY = y;
+  const drawHeart = (x, y, size, alpha, tilt = 0) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = '#ff3b7f';
+    ctx.beginPath();
+    const s = size * 0.55;
+    ctx.moveTo(0, s * 0.75);
+    ctx.bezierCurveTo(-s * 1.4, -s * 0.2, -s * 1.1, -s * 1.45, 0, -s * 0.55);
+    ctx.bezierCurveTo(s * 1.1, -s * 1.45, s * 1.4, -s * 0.2, 0, s * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  window.addEventListener('mousemove', e => {
+    if (skateState.active) return;
+    targetX = e.clientX;
+    targetY = e.clientY;
     idleTime = 0;
 
     if (posX === null) {
@@ -102,7 +183,9 @@ export function initGraffitiCursor() {
       lastTrailY = posY;
     }
 
-    const hit = e.target instanceof Element ? e.target.closest(selectableSelector) : null;
+    const targetEl = e.target instanceof Element ? e.target : null;
+    overLovePhoto = Boolean(targetEl && targetEl.closest(lovePhotoSelector));
+    const hit = targetEl ? targetEl.closest(selectableSelector) : null;
     hoverTargetEl = hit || null;
   }, { passive: true });
 
@@ -116,14 +199,187 @@ export function initGraffitiCursor() {
     });
   };
 
+  // === DIBUJO DE CELEBRACIÓN: SALTANDO Y ALZANDO LOS BRAZOS ===
+  const drawCelebrationJump = (x, y, nowMs, onLight) => {
+    const primaryColor = onLight ? '#1e4aff' : '#b8ff00';
+    const accentColor = onLight ? '#081136' : '#ffffff';
+    const elapsed = (nowMs - celebrateStart) / 1000;
+    const jumpCycle = elapsed * 7.2;
+    const jumpHeight = Math.abs(Math.sin(jumpCycle)) * 18;
+    const waveArms = Math.sin(elapsed * 16) * 0.28;
+
+    ctx.save();
+    ctx.translate(x, y - jumpHeight);
+    ctx.strokeStyle = primaryColor;
+    ctx.fillStyle = primaryColor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (jumpHeight > 11) {
+      ctx.save();
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.6;
+      const sparks = [
+        [-11, -24, -15, -28],
+        [11, -24, 15, -28],
+        [0, -27, 0, -32]
+      ];
+      sparks.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    const hipX = 0;
+    const hipY = 0;
+    const shoulderX = 0;
+    const shoulderY = -11.5;
+
+    ctx.beginPath();
+    ctx.arc(0, shoulderY - 5.4, 3.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(shoulderX, shoulderY);
+    ctx.stroke();
+
+    ctx.lineWidth = 2.35;
+    ctx.beginPath();
+    ctx.moveTo(-1.5, shoulderY + 0.5);
+    ctx.lineTo(-6.2, shoulderY - 5.2 + waveArms * 3);
+    ctx.lineTo(-9.2, shoulderY - 10.5 - waveArms * 3);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(1.5, shoulderY + 0.5);
+    ctx.lineTo(6.2, shoulderY - 5.2 - waveArms * 3);
+    ctx.lineTo(9.2, shoulderY - 10.5 + waveArms * 3);
+    ctx.stroke();
+
+    const legSpread = 0.25 + (jumpHeight / 18) * 0.45;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-1, hipY);
+    ctx.lineTo(-3.5 - legSpread * 4, 6.2);
+    ctx.lineTo(-4.8 - legSpread * 5, 11.8);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(1, hipY);
+    ctx.lineTo(3.5 + legSpread * 4, 6.2);
+    ctx.lineTo(4.8 + legSpread * 5, 11.8);
+    ctx.stroke();
+
+    ctx.restore();
+  };
+
+  // === DIBUJO DE TRANSICIÓN EN PATINETA VERDE (PERSONAJE Y PATINETA VERDES) ===
+  const drawGreenSkateRider = (x, y, dir, progress, nowSec) => {
+    const greenBoard = '#9eff00';
+    const greenCharacter = '#b8ff00';
+    const wheelGreen = '#39d353';
+
+    // 0..0.24 salta a la tabla; 0.24..1 patina con ligero ollie/inclinación en dirección `dir`
+    const mountT = Math.min(1, progress / 0.24);
+    const rideT = Math.max(0, (progress - 0.24) / 0.76);
+    const ollieLift = rideT > 0 ? Math.sin(Math.min(1, rideT * 2.4) * Math.PI) * 5.5 : 0;
+    const tilt = rideT > 0 ? -0.14 : 0;
+
+    ctx.save();
+    ctx.translate(x, y - ollieLift);
+    ctx.scale(dir, 1);
+    ctx.rotate(tilt);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // --- PATINETA VERDE ---
+    const deckY = 8.5;
+    const backWheelX = -8.5;
+    const frontWheelX = 8.5;
+    const wheelY = deckY + 3.4;
+    const wheelR = 2.4;
+
+    ctx.strokeStyle = greenBoard;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, deckY - 1.4);
+    ctx.quadraticCurveTo(0, deckY + 0.6, 12.5, deckY - 1.4);
+    ctx.stroke();
+
+    // Ruedas verdes
+    ctx.fillStyle = wheelGreen;
+    ctx.strokeStyle = greenBoard;
+    ctx.lineWidth = 1.4;
+    [backWheelX, frontWheelX].forEach(wx => {
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // --- PERSONAJE VERDE SOBRE LA PATINETA ---
+    const hopOffset = (1 - mountT) * -11;
+    const hipX = -0.5;
+    const hipY = -0.5 + hopOffset;
+    const shoulderX = 2.2;
+    const shoulderY = -10.5 + hopOffset;
+
+    ctx.strokeStyle = greenCharacter;
+    ctx.fillStyle = greenCharacter;
+
+    // Cabeza
+    ctx.beginPath();
+    ctx.arc(shoulderX + 1.8, shoulderY - 4.8, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Torso
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(shoulderX, shoulderY);
+    ctx.stroke();
+
+    // Piernas flexionadas sobre la tabla
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(4.2, 3.8 + hopOffset * 0.4);
+    ctx.lineTo(6.5, deckY - 1.5);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(-4.6, 3.5 + hopOffset * 0.4);
+    ctx.lineTo(-6.8, deckY - 1.5);
+    ctx.stroke();
+
+    // Brazos abiertos para mantener el equilibrio al patinar
+    const balanceWave = Math.sin(nowSec * 14) * 1.6;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY + 1);
+    ctx.lineTo(shoulderX + 6.5, shoulderY - 1.5 + balanceWave);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY + 1);
+    ctx.lineTo(shoulderX - 6.8, shoulderY - 0.8 - balanceWave);
+    ctx.stroke();
+
+    ctx.restore();
+  };
+
   const drawStickRunner = (x, y, state, nowSec) => {
     const { phase, dir, speedRatio, wavingFront, eagerClick, clickPhase, onLight } = state;
 
     const primaryColor = onLight ? '#1e4aff' : '#b8ff00';
     const secondaryColor = onLight ? 'rgba(30, 74, 255, 0.68)' : 'rgba(184, 255, 0, 0.68)';
 
-    // Front-facing greeting wave modeled after image_7baa65.png:
-    // Raised arm goes outward-left with an elbow bend well clear of the head; other arm hangs down-right.
     if (wavingFront) {
       ctx.save();
       ctx.translate(x, y);
@@ -138,21 +394,18 @@ export function initGraffitiCursor() {
       const shoulderX = 0.4;
       const shoulderY = -11.5;
 
-      // Head positioned cleanly above/right of the raised arm path (zero overlap)
       const headX = 1.6 + waveOsc * 0.35;
       const headY = shoulderY - 5.4;
       ctx.beginPath();
       ctx.arc(headX, headY, 3.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Upright front-facing torso with subtle lean
       ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(hipX, hipY);
       ctx.lineTo(shoulderX, shoulderY);
       ctx.stroke();
 
-      // Straight-ish front-facing legs (matching image_7baa65.png)
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(hipX - 1.2, hipY);
@@ -166,7 +419,6 @@ export function initGraffitiCursor() {
       ctx.lineTo(2.8, 12.6);
       ctx.stroke();
 
-      // Right arm (viewer's right, positive X) relaxed downward with a gentle elbow bend
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(shoulderX + 2.2, shoulderY + 0.6);
@@ -174,7 +426,6 @@ export function initGraffitiCursor() {
       ctx.lineTo(6.8, shoulderY + 11.4);
       ctx.stroke();
 
-      // Left arm (viewer's left, negative X) raised outward & upward, bending at the elbow and waving cleanly to the left
       const raiseShoulderX = shoulderX - 2.2;
       const raiseShoulderY = shoulderY + 0.6;
       const elbowX = raiseShoulderX - 4.4;
@@ -216,14 +467,12 @@ export function initGraffitiCursor() {
     const shoulderX = Math.sin(lean) * torsoLen;
     const shoulderY = -Math.cos(lean) * torsoLen;
 
-    // Head
     const headX = shoulderX + 2.3 + (eagerClick ? 1.2 : 0);
     const headY = shoulderY - 5.2;
     ctx.beginPath();
     ctx.arc(headX, headY, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Torso
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(hipX, hipY);
@@ -265,7 +514,6 @@ export function initGraffitiCursor() {
       ctx.lineWidth = 2.15;
 
       if (isReachingClick) {
-        // Reaching forward to click the selectable element with a crisp jab motion
         const poke = Math.max(0, Math.sin(clickPhase));
         const reachX = shoulderX + 7.5 + poke * 5.2;
         const reachY = shoulderY + 1.2 - poke * 2.2;
@@ -278,7 +526,6 @@ export function initGraffitiCursor() {
         ctx.lineTo(reachX, reachY);
         ctx.stroke();
 
-        // Small click tap ring when poking forward
         if (poke > 0.65) {
           ctx.save();
           ctx.globalAlpha = (poke - 0.65) * 2.2;
@@ -308,11 +555,8 @@ export function initGraffitiCursor() {
       ctx.restore();
     };
 
-    // Back arm & back leg
     drawArm(oppStride, secondaryColor, false);
     drawLeg(oppStride, secondaryColor);
-
-    // Front leg & front arm (reaches forward to click if cursor is still over a selectable element)
     drawLeg(stride, primaryColor);
     drawArm(stride, primaryColor, eagerClick);
 
@@ -327,6 +571,39 @@ export function initGraffitiCursor() {
 
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+    // 1. Modo salida en patineta verde (derecha al abrir proyecto, izquierda al regresar a inicio)
+    if (skateState.active) {
+      if (posX === null) {
+        posX = window.innerWidth * 0.5;
+        posY = window.innerHeight * 0.55;
+      }
+      const totalDuration = 720; // ms
+      const elapsedMs = now - skateState.startTime;
+      const progress = Math.min(1, elapsedMs / totalDuration);
+      const dir = skateState.dir;
+
+      if (progress > 0.2) {
+        const accel = Math.pow((progress - 0.2) / 0.8, 1.75);
+        posX += dir * (380 + accel * 1550) * dt;
+      }
+
+      const onLight = isLightBackgroundAt(posX, posY);
+      drawGreenSkateRider(posX, posY, dir, progress, nowSec, onLight);
+
+      const exitedScreen = dir > 0 ? posX > window.innerWidth + 80 : posX < -80;
+      if (progress >= 1 || exitedScreen) {
+        const cb = skateState.onDone;
+        skateState.active = false;
+        skateState.onDone = null;
+        if (cb) cb();
+        return;
+      }
+
+      requestAnimationFrame(render);
+      return;
+    }
+
+    // 2. Comportamiento normal + celebración + corazones en foto principal / foto secundaria
     if (posX !== null && targetX !== null) {
       const goalX = targetX - facing * 16;
       const goalY = targetY + 14;
@@ -348,7 +625,6 @@ export function initGraffitiCursor() {
       if (isRunning) {
         runPhase += (7 + speedRatio * 14) * dt;
 
-        // Leave a fast-fading dotted path ("caminito de linea punteada") behind the runner's feet
         if (lastTrailX === null || Math.hypot(posX - lastTrailX, posY - lastTrailY) >= 9) {
           const onLightTrail = isLightBackgroundAt(posX, posY + 4);
           addTrailDot(posX - facing * 4, posY + 4, onLightTrail);
@@ -357,10 +633,9 @@ export function initGraffitiCursor() {
         }
       }
 
-      // Draw fast-fading dotted trail first
       for (let i = trailDots.length - 1; i >= 0; i--) {
         const dot = trailDots[i];
-        dot.alpha -= dt * 2.55; // fades quickly
+        dot.alpha -= dt * 2.55;
         if (dot.alpha <= 0.02) {
           trailDots.splice(i, 1);
           continue;
@@ -375,21 +650,51 @@ export function initGraffitiCursor() {
         ctx.restore();
       }
 
-      const cursorStill = idleTime > 0.16 && dist < 4;
-      const eagerClick = !isRunning && cursorStill && Boolean(hoverTargetEl);
-      const wavingFront = !isRunning && cursorStill && !eagerClick;
-      const clickPhase = eagerClick ? (idleTime - 0.16) * 8.5 : 0;
+      // Lanzar corazones cuando el cursor está sobre fotoprincipal o fotosecundaria
+      if (overLovePhoto) {
+        heartSpawnTimer += dt;
+        if (heartSpawnTimer >= 0.24) {
+          heartSpawnTimer = 0;
+          spawnHeart(posX, posY - 12);
+        }
+      } else {
+        heartSpawnTimer = 0.2;
+      }
+
       const onLight = isLightBackgroundAt(posX, posY);
 
-      drawStickRunner(posX, posY, {
-        phase: runPhase,
-        dir: facing,
-        speedRatio,
-        wavingFront,
-        eagerClick,
-        clickPhase,
-        onLight
-      }, nowSec);
+      if (now < celebrateUntil && !isRunning) {
+        drawCelebrationJump(posX, posY, now, onLight);
+      } else {
+        const cursorStill = idleTime > 0.16 && dist < 4;
+        const eagerClick = !isRunning && cursorStill && Boolean(hoverTargetEl);
+        const wavingFront = !isRunning && cursorStill && !eagerClick;
+        const clickPhase = eagerClick ? (idleTime - 0.16) * 8.5 : 0;
+
+        drawStickRunner(posX, posY, {
+          phase: runPhase,
+          dir: facing,
+          speedRatio,
+          wavingFront,
+          eagerClick,
+          clickPhase,
+          onLight
+        }, nowSec);
+      }
+
+      // Actualizar y dibujar corazones flotantes
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.phase += dt * 5.2;
+        h.x += (h.vx + Math.cos(h.phase) * 18) * dt;
+        h.y += h.vy * dt;
+        h.alpha -= dt * 0.95;
+        if (h.alpha <= 0.02) {
+          hearts.splice(i, 1);
+          continue;
+        }
+        drawHeart(h.x, h.y, h.size, h.alpha, Math.sin(h.phase) * 0.22);
+      }
     }
 
     requestAnimationFrame(render);

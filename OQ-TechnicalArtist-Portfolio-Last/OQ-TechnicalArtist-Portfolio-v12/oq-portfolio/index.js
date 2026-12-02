@@ -8,6 +8,7 @@ import { initNavbar } from './components/navbar/Navbar.js';
 import { renderMarquee } from './components/marquee/Marquee.js';
 import { projectCard, bindProjectCards } from './components/project-card/ProjectCard.js';
 import { revealOnScroll } from './utils/animation.js';
+import { initContactForm } from './components/contact-form/ContactForm.js';
 
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
@@ -31,9 +32,10 @@ async function init() {
     document.querySelector('#about-copy').textContent = profile.about || '';
     document.querySelector('#about-email').textContent = `${profile.email || 'Contact'} ↗`;
     document.querySelector('#about-email').href = `mailto:${profile.email || ''}`;
-    document.querySelector('#contact-link').href = `mailto:${profile.email || ''}`;
+    // El enlace de contacto en el menú navega directo al formulario Web3Forms
     document.querySelector('#about-tags').innerHTML = (profile.tags || []).map(tag => `<span>${tag}</span>`).join('');
     initNavbar(profile);
+    initContactForm(profile);
     initGraffitiCursor();
     renderMarquee(profile.tags || ['RIGGING','TECHNICAL ART','TOOLS','ANIMATION']);
     const grid = document.querySelector('#project-grid');

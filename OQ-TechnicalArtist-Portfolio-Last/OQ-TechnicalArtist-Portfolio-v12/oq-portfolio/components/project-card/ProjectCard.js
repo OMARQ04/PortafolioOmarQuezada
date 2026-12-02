@@ -2,6 +2,7 @@
 // Usa `thumbnail` (URL de imagen/portada de Supabase o local) y, si hay un video en `sections[].media`
 // con `type: "video"`, toma `src` para la vista previa en video.
 import { safeText } from '../../utils/helpers.js';
+import { triggerCursorSkateExit } from '../graffiti-cursor/GraffitiCursor.js';
 
 export function projectCard(project, index) {
   const bg = project.theme?.background || '#1E348C';
@@ -73,7 +74,13 @@ export function bindProjectCards(root, projects) {
   cards.forEach(card => {
     const open = () => {
       const id = card.dataset.projectId;
-      window.location.href = `pages/project/project.html?id=${encodeURIComponent(id)}`;
+      const targetUrl = `pages/project/project.html?id=${encodeURIComponent(id)}`;
+      const started = triggerCursorSkateExit(() => {
+        window.location.href = targetUrl;
+      });
+      if (!started) {
+        window.location.href = targetUrl;
+      }
     };
     card.addEventListener('click', open);
     card.addEventListener('keydown', e => {

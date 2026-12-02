@@ -65,7 +65,7 @@
               <span class="menu-tile-icon">ⓘ</span>
               <span>About Me</span>
             </a>
-            <a id="contact-link" href="mailto:hello@example.com" class="menu-tile menu-tile-square">
+            <a id="contact-link" href="#about-end" class="menu-tile menu-tile-square">
               <span class="menu-tile-icon">✉</span>
               <span>Contact</span>
             </a>
@@ -171,12 +171,55 @@
     </section>
 
     <section id="about" class="about section-shell">
-      <div class="about-title reveal"><span class="eyebrow">02 / A LITTLE ABOUT ME</span><h2>Artist-minded.<br/><span class="title-inline-placeholder" aria-hidden="true"><img src="https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/FotoSecundaria.jpg" alt="" /></span> <span>Tech-driven.</span></h2></div>
-      <div class="about-content reveal"><p id="about-copy">I enjoy finding the balance between creative intent and technical problem-solving — building rigs, tools and workflows that make ideas easier to bring to life.</p><div class="about-tags" id="about-tags"></div><div class="about-contact" id="about-end"><span>LET'S MAKE SOMETHING</span><a id="about-email" href="mailto:hello@example.com">CONTACT ↗</a></div></div>
+      <div class="about-title reveal"><span class="eyebrow">02 / A LITTLE ABOUT ME</span><h2>Artist-minded.<br/><span class="title-inline-placeholder photo-secundaria" aria-hidden="true"><img src="https://wsstryrpcxxblwwzqatp.supabase.co/storage/v1/object/public/Proyectos/FotoSecundaria.jpg" alt="" /></span> <span>Tech-driven.</span></h2></div>
+      <div class="about-content reveal"><p id="about-copy">I enjoy finding the balance between creative intent and technical problem-solving — building rigs, tools and workflows that make ideas easier to bring to life.</p><div class="about-tags" id="about-tags"></div><div class="contact-card" id="about-end">
+        <div class="contact-card-head">
+          <span>LET'S MAKE SOMETHING</span>
+          <a id="about-email" href="mailto:hello@example.com">CONTACT ↗</a>
+        </div>
+
+        <form id="contact-form" class="contact-form" novalidate>
+          <!-- Campo Honeypot invisible de Web3Forms para bloquear bots -->
+          <input type="checkbox" name="botcheck" class="hidden-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="contact-row contact-row-3">
+            <label class="contact-field">
+              <span>NAME *</span>
+              <input type="text" name="name" placeholder="Your name" required minlength="2" maxlength="120" autocomplete="name" />
+            </label>
+            <label class="contact-field">
+              <span>EMAIL *</span>
+              <input type="email" name="email" placeholder="you@domain.com" required maxlength="160" autocomplete="email" />
+            </label>
+            <label class="contact-field">
+              <span>SUBJECT</span>
+              <input type="text" name="subject" placeholder="Inquiry topic" maxlength="160" />
+            </label>
+          </div>
+
+          <label class="contact-field">
+            <span>MESSAGE *</span>
+            <textarea name="message" rows="2" placeholder="Tell me about your project or role..." required minlength="10" maxlength="4000"></textarea>
+          </label>
+
+          <!-- Widget hCaptcha compacto + botón en la misma fila para evitar altura excesiva -->
+          <div class="contact-bottom-row">
+            <div class="contact-captcha-wrap">
+              <div class="h-captcha" data-captcha="true" data-theme="light" data-size="compact"></div>
+            </div>
+
+            <div class="contact-actions">
+              <button type="submit" id="contact-submit" class="contact-submit-btn">SEND MESSAGE ↗</button>
+              <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+      </div></div>
     </section>
   </main>
 
   <footer class="site-footer"><a class="brand" href="#home">OQ<span>®</span></a><span>© <span id="year"></span> OMAR QUEZADA</span><a href="#home">BACK TO TOP ↑</a></footer>
+  <script src="https://web3forms.com/client/script.js" async defer></script>
   <script type="module" src="index.js"></script>
 </body>
 </html>
